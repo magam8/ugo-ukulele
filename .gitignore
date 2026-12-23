@@ -1,0 +1,16 @@
+# 构建产物
+build/
+dist/
+*.o
+*.obj
+
+# 本地运行产生的存档与日志
+run.log
+keymap.txt
+*.user
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,15 @@
+{
+  "title": "小星星",
+  "keys": "x xs xxx xx xiaoxingxing",
+  "bpm": 90,
+  "meter": 4,
+  "meterDen": 4,
+  "capo": 0,
+  "audio": "",
+  "lines": [
+    {"lyric": "一闪一闪亮晶晶", "chords": [[0, "C"], [4, "F"]]},
+    {"lyric": "满天都是小星星", "chords": [[0, "F"], [5, "C"]]},
+    {"lyric": "挂在天上放光明", "chords": [[0, "C"], [4, "G"]]},
+    {"lyric": "好像千万个小眼睛", "chords": [[0, "C"], [5, "F"], [8, "C"]]}
+  ]
+}

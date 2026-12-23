@@ -1,0 +1,15 @@
+{
+  "title": "童年",
+  "keys": "t tn tongnian",
+  "bpm": 88,
+  "meter": 4,
+  "meterDen": 4,
+  "capo": 0,
+  "audio": "",
+  "lines": [
+    {"lyric": "池塘边的榕树上", "chords": [[0, "C"], [5, "Am"]]},
+    {"lyric": "知了在声声叫着夏天", "chords": [[0, "F"], [6, "C"]]},
+    {"lyric": "操场边的秋千上", "chords": [[0, "Am"], [5, "F"]]},
+    {"lyric": "只有蝴蝶停在上面", "chords": [[0, "C"], [6, "G"]]}
+  ]
+}

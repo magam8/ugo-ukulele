@@ -1,0 +1,86 @@
+# 小四弦 UGO — Gizlet（质子 OS）商店清单
+# 规范：https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md
+
+kind = "app"
+id = "io.gizlet.xiaosixian"
+name = "小四弦 UGO"
+version = "1.1.0"
+description = "A pocket ukulele for your handheld: choose chords with the stick, strum with the shoulder buttons and pluck strings with ABXY. Tuner, metronome and follow-along lessons included — fully offline."
+color = "#13253D"
+
+category = "game"
+subcategories = ["casual", "simulation"]
+
+icon = "store/icon.png"
+cover = "store/cover.jpg"
+screenshots = [
+  "store/screenshots/01-1024x768.png",
+  "store/screenshots/02-1024x768.png",
+  "store/screenshots/03-1024x768.png",
+  "store/screenshots/04-1024x768.png",
+  "store/screenshots/05-1024x768.png",
+  "store/screenshots/06-1024x768.png",
+]
+
+[names]
+"zh-CN" = "小四弦 UGO"
+en = "UGO: Ukulele Simulator"
+
+[descriptions]
+"zh-CN" = "把尤克里里装进开源掌机：摇杆选和弦、肩键扫弦，ABXY 拨四根弦；自带调音器、节拍器、跟弹教学和入门曲，全离线、即开即弹。"
+en = "A pocket ukulele for your handheld: choose chords with the stick, strum with the shoulder buttons and pluck strings with ABXY. Tuner, metronome and follow-along lessons included — fully offline."
+
+[about]
+"zh-CN" = "store/about.zh-CN.md"
+en = "store/about.en.md"
+
+# 商店表单只认 9 个标准按键 ID；L2/R2、摇杆与 Select+Start 退出写在 about 里。
+[[controls]]
+button = "dpad"
+action = "Navigate menus; left/right sets the capo on Play"
+actions = { "zh-CN" = "菜单导航；演奏页左右调变调夹" }
+
+[[controls]]
+button = "a"
+action = "Pluck string 3; confirm in Follow mode"
+actions = { "zh-CN" = "拨第3弦；跟弹中确认" }
+
+[[controls]]
+button = "b"
+action = "Pluck string 4"
+actions = { "zh-CN" = "拨第4弦" }
+
+[[controls]]
+button = "x"
+action = "Pluck string 2"
+actions = { "zh-CN" = "拨第2弦" }
+
+[[controls]]
+button = "y"
+action = "Pluck string 1"
+actions = { "zh-CN" = "拨第1弦" }
+
+[[controls]]
+button = "l"
+action = "L1: switch A/B chord banks"
+actions = { "zh-CN" = "L1：切换 A/B 和弦组" }
+
+[[controls]]
+button = "r"
+action = "R1: toggle metronome"
+actions = { "zh-CN" = "R1：开关节拍器" }
+
+[[controls]]
+button = "select"
+action = "Toggle day/night theme"
+actions = { "zh-CN" = "切换白天/夜间主题" }
+
+[[controls]]
+button = "start"
+action = "Open help and credits"
+actions = { "zh-CN" = "打开说明与版权页" }
+
+[[packages]]
+target = "aarch64-unknown-linux-gnu"
+tier = "lite"
+entry = "bin/UGO"

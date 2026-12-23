@@ -1,0 +1,15 @@
+{
+  "title": "两只老虎",
+  "keys": "l lz lzll liangzhilaohu",
+  "bpm": 96,
+  "meter": 4,
+  "meterDen": 4,
+  "capo": 0,
+  "audio": "",
+  "lines": [
+    {"lyric": "两只老虎 两只老虎", "chords": [[0, "C"], [4, "G"]]},
+    {"lyric": "跑得快 跑得快", "chords": [[0, "C"], [4, "F"], [6, "G"]]},
+    {"lyric": "一只没有耳朵", "chords": [[0, "C"], [5, "F"]]},
+    {"lyric": "一只没有尾巴", "chords": [[0, "F"], [5, "C"]]}
+  ]
+}

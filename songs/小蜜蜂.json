@@ -1,0 +1,15 @@
+{
+  "title": "小蜜蜂",
+  "keys": "x xm xmf xiaomifeng",
+  "bpm": 104,
+  "meter": 4,
+  "meterDen": 4,
+  "capo": 0,
+  "audio": "",
+  "lines": [
+    {"lyric": "嗡嗡嗡 嗡嗡嗡", "chords": [[0, "C"], [4, "G"]]},
+    {"lyric": "小蜜蜂 飞呀飞", "chords": [[0, "C"], [5, "F"], [8, "C"]]},
+    {"lyric": "嗡嗡嗡 嗡嗡嗡", "chords": [[0, "F"], [4, "G"]]},
+    {"lyric": "大家一起做蜜蜂", "chords": [[0, "C"], [5, "G"], [8, "C"]]}
+  ]
+}

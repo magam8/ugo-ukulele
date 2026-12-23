@@ -1,0 +1,15 @@
+{
+  "title": "生日快乐",
+  "keys": "s sr srkl shengrikuaile",
+  "bpm": 100,
+  "meter": 4,
+  "meterDen": 4,
+  "capo": 0,
+  "audio": "",
+  "lines": [
+    {"lyric": "祝你生日快乐", "chords": [[0, "C"], [4, "F"], [6, "C"]]},
+    {"lyric": "祝你生日快乐", "chords": [[0, "C"], [4, "G"], [6, "C"]]},
+    {"lyric": "祝你幸福快乐", "chords": [[0, "F"], [4, "C"], [6, "G"]]},
+    {"lyric": "祝你生日快乐", "chords": [[0, "C"], [4, "F"], [6, "C"]]}
+  ]
+}

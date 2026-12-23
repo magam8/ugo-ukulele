@@ -1,0 +1,20 @@
+版权所有 (c) 2026 影像大舌头。保留一切权利。
+
+本软件及其源代码、商店图标、封面、截图与文案（以下合称“本软件”）
+由作者影像大舌头开发并保留版权。未经作者明确书面许可，不得复制、
+修改、合并、发布、分发、再许可或销售本软件的整体或实质性部分。
+
+本软件随包携带的第三方组件遵循其各自许可：
+
+1. 文泉驿微米黑（WenQuanYi Micro Hei）
+   版权所有 (c) 2008-2009 文泉驿理事会（WenQuanYi Board of Trustees）
+   与 Qianqian Fang。
+   依据 Apache License, Version 2.0 许可分发；完整许可文本见
+   https://www.apache.org/licenses/LICENSE-2.0 。
+   字体来源：文泉驿项目 http://wenq.org/ 。
+
+2. SDL2 / SDL2_ttf / FreeType 等运行时库
+   由其各自作者按 zlib 许可证、FreeType 许可证等开源许可提供，
+   相关版权与许可归对应权利人所有。
+
+内置曲谱仅用于作者及用户个人学习，不用于商业传播。

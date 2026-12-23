@@ -1,0 +1,62 @@
+name: Gizlet CI and Store Release
+
+# PR 只构建测试；推送 main 自动发 <version>-dev.<run> 开发版；
+# 在 main 提交上推 v<version> tag 发稳定版。不要加 paths 过滤。
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: store-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  package:
+    name: Build and package UGO (aarch64 lite)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # 把本次运行版本（如 1.1.0-dev.12）写入 runner 上的 gizlet.toml，不提交回仓库。
+      - uses: gizlet/.github/.github/actions/version@latest
+
+      - name: Install SDL2 build dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            build-essential libsdl2-dev
+
+      - name: Test compile
+        run: ./scripts/dev.sh test
+
+      - name: Package .gzl
+        run: ./scripts/dev.sh package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gizlet-packages
+          path: dist/*.gzl
+          if-no-files-found: error
+          overwrite: true
+
+  release:
+    needs: package
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' &&
+        (github.ref_type == 'tag' || github.ref == 'refs/heads/main'))
+    permissions:
+      contents: write
+      id-token: write
+    uses: gizlet/.github/.github/workflows/store-channels.yml@latest
