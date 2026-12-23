@@ -29,12 +29,18 @@ LDFLAGS=(-Wl,--allow-shlib-undefined)
 LIBS=()
 
 if [ -n "${SYSROOT:-}" ]; then
-  CFLAGS+=(-I"$SYSROOT/include")
+  # 源码用 <SDL2/SDL.h>，SDL_ttf.h 内部用 <SDL.h>，两层 include 都要给。
+  CFLAGS+=(-I"$SYSROOT/include" -I"$SYSROOT/include/SDL2")
   LDFLAGS+=(-L"$SYSROOT/lib/aarch64-linux-gnu" '-Wl,-rpath,$ORIGIN/../lib')
   LIBS+=(-lSDL2_ttf -lSDL2 -lm -ldl -lpthread)
 else
   # 原生 ARM64：SDL2 来自系统，SDL2_ttf 用仓库 vendor 版本（运行时随包发布）。
-  CFLAGS+=(-Ivendor/aarch64/include)
+  if command -v pkg-config >/dev/null 2>&1; then
+    SDL_CFLAGS="$(pkg-config --cflags sdl2 2>/dev/null || true)"
+    # shellcheck disable=SC2206
+    CFLAGS+=($SDL_CFLAGS)
+  fi
+  CFLAGS+=(-I/usr/include -I/usr/include/SDL2 -Ivendor/aarch64/include)
   LDFLAGS+=('-Wl,-rpath,$ORIGIN/../lib')
   LIBS+=(vendor/aarch64/lib/libSDL2_ttf-2.0.so.0.14.1 -lSDL2 -lm -ldl -lpthread)
 fi
