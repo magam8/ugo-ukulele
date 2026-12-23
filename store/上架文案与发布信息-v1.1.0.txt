@@ -19,7 +19,7 @@
 
 - 中文名称：小四弦 UGO
 - 英文名称：UGO: Ukulele Simulator
-- 应用 ID（上架后永久不可改）：io.gizlet.xiaosixian
+- 应用 ID（上架后永久不可改）：io.gizlet.ugoukulele
 - 计划 GitHub 仓库名：xiaosixian（owner 待 GitHub 授权时确认）
 - 包类型：kind = "app"（前台应用）
 - 商店分类：category = "game"
@@ -28,7 +28,7 @@
 - 品牌主色：#13253D（取自定稿图标深蓝底色）
 - 目标架构：aarch64-unknown-linux-gnu（R36S/R36H 等 ARM64 掌机）
 - 包形态：Gizlet lite 包，文件名形如
-  io.gizlet.xiaosixian-1.1.0-aarch64-unknown-linux-gnu-lite.gzl
+  io.gizlet.ugoukulele-1.1.0-aarch64-unknown-linux-gnu-lite.gzl
 - 商店主页（GitHub 路线）：
   https://gizlet.io/github.com/<GitHub用户名>/xiaosixian
 

@@ -2,7 +2,7 @@
 
 专为 R36S/R36H 等开源竖版掌机做的尤克里里模拟器，C + SDL2 原生程序，面向 Gizlet（质子 OS）商店打包为 `aarch64-unknown-linux-gnu` lite `.gzl`。
 
-- 商店 ID：`io.gizlet.xiaosixian`
+- 商店 ID：`io.gizlet.ugoukulele`
 - 当前版本：`1.1.0`
 - 商店分类：游戏 → 休闲 / 模拟
 - 界面语言：1.1.0 为中文；商店详情页提供中英双语。应用内英文 i18n 计划在 1.2.0。
@@ -45,7 +45,7 @@ sudo apt-get install -y build-essential libsdl2-dev
 ```bash
 ./scripts/dev.sh package
 # 产物：
-# dist/io.gizlet.xiaosixian-1.1.0-aarch64-unknown-linux-gnu-lite.gzl
+# dist/io.gizlet.ugoukulele-1.1.0-aarch64-unknown-linux-gnu-lite.gzl
 ```
 
 `.gzl` 是 ZIP：根目录恰好一份 `manifest.json` 和 `CHECKSUMS`，入口为 `bin/UGO`，SDL2_ttf 位于 `lib/`（二进制 RUNPATH 为 `$ORIGIN/../lib`）。SDL2、FreeType、libc 等由 Gizlet runtime 提供，不重复打包。

@@ -6,7 +6,7 @@
 
 - 应用：小四弦 UGO（英文商店名 UGO: Ukulele Simulator），C11 + SDL2 + SDL2_ttf。
 - 目标：Gizlet/质子 OS，`aarch64-unknown-linux-gnu`，tier `lite`，入口 `bin/UGO`。
-- 商店 ID 永久为 `io.gizlet.xiaosixian`，不得更改。
+- 商店 ID 永久为 `io.gizlet.ugoukulele`，不得更改。
 - 版本只写在 `gizlet.toml` 的 `version`，纯 `X.Y.Z`，不带 `-dev` 后缀；CI 会在 runner 内改写开发版号，不要提交 CI 改写结果。
 - 1.1.0 应用内界面保持中文；不要在未确认前引入半成品英文 i18n。
 
