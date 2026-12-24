@@ -27,7 +27,7 @@
 #define STRUM_GAP_MAX 60
 #define STRUM_GAP_STEP 5
 #define APP_VERSION "V1.1.0"
-#define APP_BUILD   "2026-12-23-v1.1.0-gizlet-aarch64"
+#define APP_BUILD   "2026-12-24-v1.1.0-gizlet-gamecontroller"
 
 /* ---------- 和弦 / 曲谱（旧 JSON 看谱格式保留） ---------- */
 typedef struct { char name[16]; int frets[NUM_STRINGS]; } Chord;
@@ -201,5 +201,6 @@ void ui_splash(void);
 /* ---------- 工具 ---------- */
 float string_freq(int idx, int fret, int low_g);
 void  logmsg(const char *fmt, ...);
+int   ugo_system_gamepad(void);   /* Gizlet 标准 SDL_GameController 通道是否生效 */
 
 #endif

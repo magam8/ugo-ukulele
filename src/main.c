@@ -91,6 +91,8 @@ void logmsg(const char *fmt, ...){
 }
 
 static SDL_Joystick *joy = NULL;
+static SDL_GameController *g_gc = NULL;
+static int g_gc_prev[SDL_CONTROLLER_BUTTON_MAX];
 static int g_lx=0, g_ly=1, g_ry=3;
 static int last_dir=-1, last_ry=0;
 static uint32_t last_strum_ms=0;
@@ -212,7 +214,71 @@ static void keymap_dump(void){
 }
 static int joy_to_lk(int b){ if(b<0||b>=32)return -1; return keysrc_to_lk[b]; }
 
-/* ---------------- V0.9.2 机内按键校准（根治 Select/Start 与十字键错位） ---------------- */
+/* ---------------- Gizlet 标准手柄通道 ----------------
+   Gizlet Launcher 会按系统按键设置和 GIZLET_SWAP_AB 生成
+   SDL_GAMECONTROLLERCONFIG。此时不能再用旧 ArkOS 的 B8..B13 原始键号表，
+   也不能二次交换 A/B；SDL 标准按钮名已经是系统确认后的逻辑位置。 */
+static int gizlet_standard_pad_env(void){
+    const char *app=getenv("GIZLET_APP_DIR");
+    const char *rt=getenv("GIZLET_RUNTIME_1");
+    const char *sdlcfg=getenv("SDL_GAMECONTROLLERCONFIG");
+    const char *inputcfg=getenv("GIZLET_INPUT_CONFIG");
+    const char *swap=getenv("GIZLET_SWAP_AB");
+    return (app&&*app) &&
+           ((rt&&*rt) || (sdlcfg&&*sdlcfg) || (inputcfg&&*inputcfg) || swap);
+}
+int ugo_system_gamepad(void){ return g_gc != NULL; }
+
+static int gc_button_to_lk(SDL_GameControllerButton b){
+    switch(b){
+        case SDL_CONTROLLER_BUTTON_A:             return LK_A;
+        case SDL_CONTROLLER_BUTTON_B:             return LK_B;
+        case SDL_CONTROLLER_BUTTON_X:             return LK_X;
+        case SDL_CONTROLLER_BUTTON_Y:             return LK_Y;
+        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  return LK_L1;
+        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return LK_R1;
+        case SDL_CONTROLLER_BUTTON_BACK:          return LK_SEL;
+        case SDL_CONTROLLER_BUTTON_START:         return LK_START;
+        case SDL_CONTROLLER_BUTTON_DPAD_UP:       return LK_UP;
+        case SDL_CONTROLLER_BUTTON_DPAD_DOWN:     return LK_DOWN;
+        case SDL_CONTROLLER_BUTTON_DPAD_LEFT:     return LK_LEFT;
+        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:    return LK_RIGHT;
+        default: return -1;
+    }
+}
+
+static void gc_poll(int raw[LK_N]){
+    if(!g_gc) return;
+    for(int b=0;b<SDL_CONTROLLER_BUTTON_MAX;b++){
+        int down=SDL_GameControllerGetButton(g_gc,(SDL_GameControllerButton)b)?1:0;
+        if(down!=g_gc_prev[b]){
+            if(down){
+                int k=gc_button_to_lk((SDL_GameControllerButton)b);
+                const char *bn=SDL_GameControllerGetStringForButton((SDL_GameControllerButton)b);
+                snprintf(g.last_raw,sizeof(g.last_raw),"GC:%s",bn?bn:"?");
+                logmsg("【标准手柄】%s 按下 → %s",bn?bn:"?",k>=0?LK_NAME[k]:"未绑定");
+            }
+            g_gc_prev[b]=down;
+        }
+        if(down){
+            int k=gc_button_to_lk((SDL_GameControllerButton)b);
+            if(k>=0) raw[k]=1;
+        }
+    }
+
+    /* 线性扳机：R36S/R36H 若把 L2/R2 暴露为模拟轴，则并入切页键。 */
+    static int lt_prev=0, rt_prev=0;
+    Sint16 lt=SDL_GameControllerGetAxis(g_gc,SDL_CONTROLLER_AXIS_TRIGGERLEFT);
+    Sint16 rt=SDL_GameControllerGetAxis(g_gc,SDL_CONTROLLER_AXIS_TRIGGERRIGHT);
+    int lt_dn=(lt>12000), rt_dn=(rt>12000);
+    if(lt_dn&&!lt_prev){ logmsg("标准手柄 LT=%d → L2",(int)lt); snprintf(g.last_raw,sizeof(g.last_raw),"GC_LT"); }
+    if(rt_dn&&!rt_prev){ logmsg("标准手柄 RT=%d → R2",(int)rt); snprintf(g.last_raw,sizeof(g.last_raw),"GC_RT"); }
+    lt_prev=lt_dn; rt_prev=rt_dn;
+    if(lt_dn) raw[LK_L2]=1;
+    if(rt_dn) raw[LK_R2]=1;
+}
+
+/* ---------------- V0.9.2 机内按键校准（旧 ArkOS 原始通道） ---------------- */
 static const char *const CAL_NAME[6]={"十字键 上","十字键 下","十字键 左","十字键 右","Select 选择","Start 开始"};
 static const int CAL_LK[6]={LK_UP,LK_DOWN,LK_LEFT,LK_RIGHT,LK_SEL,LK_START};
 static int cal_save(void){
@@ -245,7 +311,8 @@ static int cal_save(void){
 /* ---------------- 基础工具 ---------------- */
 static void quit_app(void){
     logmsg("退出小四弦 UGO（Select+Start / HOME / F5）");
-    if(joy) SDL_JoystickClose(joy);
+    if(g_gc) SDL_GameControllerClose(g_gc);
+    else if(joy) SDL_JoystickClose(joy);
     audio_close(); ui_close(); SDL_Quit();
     exit(0);
 }
@@ -470,7 +537,13 @@ static void lk_press(int k){
         if(k==LK_UP) g.help_scroll-=1;
         else if(k==LK_DOWN) g.help_scroll+=1;
         else if(k==LK_A) help_twinkle_toggle();
-        else if(k==LK_L1){ g.mode=MODE_DIAG; g.cal_active=0; g.cal_err=0; logmsg("打开按键诊断/校准"); }
+        else if(k==LK_L1){
+            if(g_gc){
+                logmsg("Gizlet 标准手柄通道由系统统一映射，已停用旧机内校准；如需改键请用系统控制器设置。");
+            } else {
+                g.mode=MODE_DIAG; g.cal_active=0; g.cal_err=0; logmsg("打开按键诊断/校准");
+            }
+        }
         else if(k==LK_B) set_mode(MODE_PLAY);
         return;
     }
@@ -647,7 +720,10 @@ static void poll_stick(void){
 /* 每帧只读物理按钮实时状态，按上升沿触发；Select+Start 同按退出（边沿） */
 static void poll_buttons(void){
     int raw[LK_N]; memset(raw,0,sizeof(raw));
-    if(joy){
+    if(g_gc){
+        /* Gizlet：标准按钮/扳机 → 逻辑键；摇杆仍由 poll_stick 读取。 */
+        gc_poll(raw);
+    } else if(joy){
         int n=SDL_JoystickNumButtons(joy); if(n>32)n=32;
         for(int b=0;b<n;b++){
             int down=SDL_JoystickGetButton(joy,b)?1:0;
@@ -722,7 +798,7 @@ static void poll_buttons(void){
     }
 
     /* V0.9.2 校准向导：在诊断页按提示逐键捕获“原始来源”，不经过映射，保证拿到真实编号 */
-    if(g.mode==MODE_DIAG && g.cal_active && g.cal_step<6 && joy){
+    if(!g_gc && g.mode==MODE_DIAG && g.cal_active && g.cal_step<6 && joy){
         int any_down=0;
         for(int b=0;b<16;b++) if(SDL_JoystickGetButton(joy,b)){ any_down=1; break; }
         Uint8 hh=SDL_JoystickGetHat(joy,0);
@@ -754,24 +830,60 @@ int main(int argc,char **argv){
     logmsg("========== 小四弦 UGO %s 启动 ==========",APP_VERSION);
     logmsg("构建标记: %s · 请确认 run.log 第一行版本与交付包一致",APP_BUILD);
 
-    if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_JOYSTICK)<0){
+    int gizlet_env=gizlet_standard_pad_env();
+    if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_GAMECONTROLLER)<0){
         logmsg("SDL 初始化失败: %s",SDL_GetError()); return 1;
     }
-    if(SDL_NumJoysticks()>0){
+    SDL_GameControllerEventState(SDL_ENABLE);
+
+    logmsg("Gizlet输入环境: app_dir=%d runtime1=%d sdl_config=%d input_config=%d swap_ab=%s",
+           getenv("GIZLET_APP_DIR")!=NULL, getenv("GIZLET_RUNTIME_1")!=NULL,
+           getenv("SDL_GAMECONTROLLERCONFIG")!=NULL, getenv("GIZLET_INPUT_CONFIG")!=NULL,
+           getenv("GIZLET_SWAP_AB")?getenv("GIZLET_SWAP_AB"):"(未设置)");
+
+    if(gizlet_env){
+        for(int i=0;i<SDL_NumJoysticks();i++){
+            if(SDL_IsGameController(i)){
+                g_gc=SDL_GameControllerOpen(i);
+                if(g_gc) break;
+            }
+        }
+        if(g_gc){
+            joy=SDL_GameControllerGetJoystick(g_gc);
+            for(int b=0;b<SDL_CONTROLLER_BUTTON_MAX;b++) g_gc_prev[b]=
+                SDL_GameControllerGetButton(g_gc,(SDL_GameControllerButton)b);
+            const char *map=SDL_GameControllerMapping(g_gc);
+            logmsg("输入方案: Gizlet SDL_GameController 标准映射：%s",SDL_GameControllerName(g_gc));
+            logmsg("底层摇杆: 轴数=%d 按键数=%d hat数=%d",
+                   SDL_JoystickNumAxes(joy),SDL_JoystickNumButtons(joy),SDL_JoystickNumHats(joy));
+            logmsg("SDL mapping: %s",map?map:"(null)");
+            if(map) SDL_free((void*)map);
+        } else {
+            logmsg("Gizlet 环境但未打开 GameController，回退原始 Joystick 映射");
+        }
+    }
+
+    if(!g_gc && SDL_NumJoysticks()>0){
         joy=SDL_JoystickOpen(0);
         if(joy){
             logmsg("手柄已连接: %s",SDL_JoystickName(joy));
             logmsg("轴数=%d 按键数=%d hat数=%d",SDL_JoystickNumAxes(joy),SDL_JoystickNumButtons(joy),SDL_JoystickNumHats(joy));
-            int nax=SDL_JoystickNumAxes(joy);
-            g_lx=0; g_ly=1; g_ry=(nax>=4)?3:1;
         }
         logmsg("输入方案: joystick 原始编号单通道 + keymap.txt");
-    } else {
+    }
+    if(joy){
+        int nax=SDL_JoystickNumAxes(joy);
+        g_lx=0; g_ly=1; g_ry=(nax>=4)?3:1;
+    } else if(!g_gc){
         logmsg("警告：未检测到手柄，仅键盘可用");
     }
 
     keymap_default();
-    {
+    if(g_gc){
+        /* Gizlet 的键位、玩家改键和 A/B 互换都由 Launcher/SDL mapping 处理。
+           旧版本写入 GIZLET_SAVE_DIR 的 B8-B13 校准表不能再覆盖标准通道。 */
+        logmsg("Gizlet 标准手柄通道生效：忽略旧 keymap.txt 原始键号，避免 B8-B13 旧映射再次错位。");
+    } else {
         /* 优先读可写存档目录里的机内校准；没有再读包内/程序目录的默认 keymap.txt。 */
         char kp[512];
         FILE *kf=NULL;
@@ -784,8 +896,8 @@ int main(int argc,char **argv){
         } else {
             keymap_load("keymap.txt");
         }
+        keymap_dump();
     }
-    keymap_dump();
 
     memset(&g,0,sizeof(g));
     chords_init();
@@ -818,22 +930,29 @@ int main(int argc,char **argv){
                 if(se.type==SDL_QUIT) quit_app();
                 if(se.type==SDL_KEYDOWN) skip=1;
                 if(se.type==SDL_JOYBUTTONDOWN) skip=1;
+                if(se.type==SDL_CONTROLLERBUTTONDOWN) skip=1;
                 if(se.type==SDL_JOYHATMOTION && se.jhat.value) skip=1;
                 if(se.type==SDL_JOYAXISMOTION && (se.jaxis.value>12000||se.jaxis.value<-12000)) skip=1;
+                if(se.type==SDL_CONTROLLERAXISMOTION && (se.caxis.value>12000||se.caxis.value<-12000)) skip=1;
             }
             ui_splash();
             SDL_Delay(16);
         }
         logmsg("启动画面结束（%s）",skip?"按键跳过":"到时自动进入");
         SDL_FlushEvents(SDL_JOYAXISMOTION,SDL_JOYHATMOTION);
+        SDL_FlushEvents(SDL_CONTROLLERAXISMOTION,SDL_CONTROLLERBUTTONUP);
         for(int k=0;k<LK_N;k++) lk_state[k]=0;
-        if(joy){
+        if(g_gc){
+            gc_poll(lk_state);
+        } else if(joy){
             int n=SDL_JoystickNumButtons(joy); if(n>32)n=32;
             for(int b=0;b<n;b++){
                 int down=SDL_JoystickGetButton(joy,b)?1:0;
                 joy_btn_prev[b]=down;
                 if(down){ int k=joy_to_lk(b); if(k>=0)lk_state[k]=1; }
             }
+        }
+        if(joy){
             last_dir=stick_dir(SDL_JoystickGetAxis(joy,g_lx),SDL_JoystickGetAxis(joy,g_ly));
             Sint16 ry=SDL_JoystickGetAxis(joy,g_ry);
             last_ry=(ry>12000)?-1:(ry<-12000)?1:0;
