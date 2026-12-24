@@ -4,6 +4,7 @@
 包结构：
   manifest.json
   CHECKSUMS
+  icon.png
   bin/UGO
   lib/libSDL2_ttf-2.0.so.0[.14.1]
   assets/...  songs/...  keymap.txt
@@ -43,6 +44,12 @@ def collect_files() -> list[tuple[Path, str, int]]:
     if not exe.is_file():
         raise SystemExit("缺少 build/UGO，请先运行 scripts/build.sh")
     items.append((exe, ENTRY, 0o755))
+
+    # Gizlet 本地启动器/桌面快捷方式从解包目录根读取 icon.png；
+    # 商店网页素材仍使用 gizlet.toml 中的 store/icon.png。
+    store_icon = ROOT / "store" / "icon.png"
+    if store_icon.is_file():
+        items.append((store_icon, "icon.png", 0o644))
 
     ttf = ROOT / "vendor" / "aarch64" / "lib" / TTF_REAL
     if not ttf.is_file():
